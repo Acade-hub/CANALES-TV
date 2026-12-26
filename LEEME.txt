@@ -1,0 +1,8 @@
+SUPER SUPER TV - TV Ecuador Max
+1. En Supabase > SQL Editor pega supabase.sql y ejecútalo.
+2. Sube index.html a GitHub Pages (repositorio TV-Ecuador-Max).
+3. Administrador: usuario admin / contraseña Admin2026*  CAMBIALA en index.html (ADMIN_PASS).
+4. Usuario paga $1 a cuenta 0019861282, se registra y sube voucher.
+5. Administrador entra, ve voucher y pulsa Aprobar. Recién ahí el usuario puede entrar.
+6. Supabase enlazado: https://tsadnruubvvplnfiovmm.supabase.co/rest/v1/ con tu publishable key.
+NOTA: No pude descargar el código fuente original completo desde GitHub Pages, por eso reconstruí la página con el mismo nombre, 27 canales y reproducción interna. Reemplaza las URL m3u8 de prueba en const channels por tus señales reales.
