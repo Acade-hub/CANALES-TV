@@ -1,15 +1,17 @@
-POR QUE NO RECONOCIA EL USUARIO
-================================
-La version anterior guardaba el registro SOLO en ese telefono
-(localStorage). Al pasar el link a otra persona, su telefono no
-tenia ese usuario. Esta version guarda en Supabase (la nube):
-el mismo usuario entra desde cualquier telefono con el mismo link.
+SUPER SUPER TV - YA CONECTADO A SUPABASE
+=========================================
+Proyecto: https://bkwzgjwwcirunkohlcrn.supabase.co
 
-PASOS (una sola vez, 3 minutos)
-1. Entra a supabase.com > New project (gratis).
-2. SQL Editor > New query > pega el contenido de supabase.sql > RUN.
-3. Settings > API: copia Project URL y anon public key.
-4. Pega esos 2 datos en config.js.
-5. Sube index.html y config.js a tu GitHub Pages.
-Listo: registras en un telefono, apruebas como admin (admin/admin123)
-desde el tuyo, y esa persona entra desde el suyo.
+ANTES DE SUBIR (una sola vez):
+1. En Supabase > SQL Editor > New query
+2. Pega el contenido de supabase.sql y pulsa RUN
+   (crea la tabla tv_users; sin esto nadie se puede registrar)
+
+SUBIR A GITHUB PAGES:
+Sube index.html y config.js a tu repositorio.
+Comparte ese link: el registro queda en la nube y el usuario
+entra desde cualquier telefono.
+
+Administrador: admin / admin123
+Canales (tras aprobar el pago de $1):
+https://felixjuanperalta40-collab.github.io/TV-Ecuador-Max/

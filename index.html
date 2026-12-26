@@ -34,7 +34,7 @@ button{background:#e50914;color:#fff;font-weight:bold;border:0}button.sec{backgr
 <script>
 const CANALES="https://felixjuanperalta40-collab.github.io/TV-Ecuador-Max/";
 const ADMIN={u:"admin",p:"admin123"};
-const H=()=>({apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+SUPABASE_ANON_KEY,"Content-Type":"application/json"});
+const H=()=>SUPABASE_ANON_KEY.startsWith("sb_")?{apikey:SUPABASE_ANON_KEY,"Content-Type":"application/json"}:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+SUPABASE_ANON_KEY,"Content-Type":"application/json"};
 const api=(path,opt={})=>fetch(SUPABASE_URL+"/rest/v1/"+path,{...opt,headers:{...H(),...(opt.headers||{})}});
 function configured(){return SUPABASE_URL.startsWith("http")&&SUPABASE_ANON_KEY.length>20}
 function showTV(n){auth.classList.add("hidden");tv.classList.remove("hidden");who.textContent="👤 "+n;frame.src=CANALES;sessionStorage.setItem("s",n)}
