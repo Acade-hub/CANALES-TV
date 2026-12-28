@@ -13,5 +13,5 @@ drop policy if exists "tv_all" on public.tv_users;
 create policy "tv_all" on public.tv_users
   for all using (true) with check (true);
 
--- Fecha de aprobacion para el bloqueo a los 30 dias
+-- Fecha de aprobación (se conserva como dato administrativo; no genera vencimiento)
 alter table public.tv_users add column if not exists approved_at timestamptz;
