@@ -1,0 +1,27 @@
+SUPER SUPER TV - Ecuador primero (actualización de señales)
+
+CONTENIDO
+- index.html: aplicación con sección independiente Ecuador, canales oficiales y reproductor integrado.
+- config.js: conserva la configuración actual de Supabase.
+- supabase.sql: conserva el archivo original sin cambios.
+
+SEÑALES ECUATORIANAS AGREGADAS COMO PÁGINAS OFICIALES
+Ecuavisa, RTS, Teleamazonas, TC Televisión, Oromar TV, Ecuador TV, RTU, Telerama, Ecotel TV y UTV Online.
+
+REPRODUCTOR
+- HLS (.m3u8): HLS.js en navegadores compatibles; Safari/iOS puede usar HLS nativo.
+- MP4 y formatos nativos: HTML5 video.
+- Páginas oficiales: iframe interno cuando el emisor permite incrustación.
+- MPEG-DASH (.mpd): requiere añadir dash.js y una URL pública/autorizada; no se inventan URLs.
+
+IMPORTANTE SOBRE DISPONIBILIDAD
+Los sitios oficiales pueden bloquear iframes mediante CSP/X-Frame-Options, exigir inicio de sesión, limitar por país o cambiar sus reproductores. Ecuavisa puede solicitar iniciar sesión; Teleamazonas informa que su señal en vivo requiere registro. Si el emisor impide la inserción, el canal puede no reproducirse dentro del iframe. No se extraen ni se distribuyen URLs privadas, DRM o enlaces temporales de terceros.
+
+PUBLICACIÓN
+1. Descomprime el ZIP.
+2. En GitHub abre el repositorio que publica CANALES-TV.
+3. Reemplaza index.html y conserva config.js y supabase.sql.
+4. Espera la publicación de GitHub Pages.
+5. Abre la página en incógnito o limpia caché.
+
+La lista M3U pública que ya tenía el proyecto se conserva y los canales ecuatorianos oficiales se agregan al principio sin borrar el resto.
