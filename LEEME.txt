@@ -1,0 +1,18 @@
+SUPER SUPER TV - Ecuador primero + acceso 30 días
+
+Cambios:
+- Botón independiente 🇪🇨 Ecuador junto a Todos y Favoritos.
+- Canales detectados como ecuatorianos aparecen primero y se identifican como ECUADOR.
+- El resto del directorio, búsqueda, favoritos y reproductor se conserva.
+- Al aprobar el pago, se activa un período de 30 días.
+- El login bloquea cuentas vencidas y las sesiones restauradas se vuelven a validar.
+- El administrador ve vencimiento y puede renovar 30 días.
+
+Instalación:
+1) Supabase > SQL Editor > New query: pega y ejecuta supabase.sql.
+2) En GitHub reemplaza index.html y supabase.sql. Conserva config.js sin modificar.
+3) Espera la publicación de GitHub Pages y prueba en ventana incógnita.
+
+Nota: Ecuador se detecta usando tvg-country/group-title y nombres reconocidos de canales ecuatorianos.
+
+SEGURIDAD: la estructura anterior almacena contraseñas en texto y tiene RLS abierta. Este control de expiración es funcional en el flujo existente, pero puede ser manipulado por alguien con conocimientos técnicos. Para un servicio de pago real, hay que migrar a Supabase Auth + Edge Functions + RLS privada.
