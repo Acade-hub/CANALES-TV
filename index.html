@@ -21,7 +21,7 @@
 <button class="gray" onclick="adminLogin()">ENTRAR COMO ADMINISTRADOR</button>
 <div id="panel" class="hidden"></div></div></div>
 <div id="tv" class="hidden"><div class="bar"><div class="user" id="who"></div>
-<button class="sec" onclick="document.getElementById('tv').requestFullscreen()">⛶ Ampliar</button>
+<button class="sec" onclick="expandTV()">⛶ Ampliar</button>
 <button onclick="logout()">Salir</button></div>
 <div class="channel-search">
 <label for="searchChannel">Escribe el canal que quieres buscar</label>
@@ -31,11 +31,16 @@
 <button class="gray back-channels" id="backChannels" type="button" onclick="returnToChannels()" style="display:none">Volver a los canales</button>
 </div>
 </div>
-<main class="tv-wrap"><section class="player-box" id="playerBox" style="display:none"><div class="player-head"><b id="nowPlaying">Selecciona un canal</b><button class="gray" onclick="closePlayer()">Cerrar reproductor</button></div><video id="video" controls playsinline></video><p class="hint" id="playerMsg">Si una señal deja de estar disponible, puede depender del emisor.</p><div id="officialFallback" class="hint" style="display:none;margin-top:8px"></div></section><div class="directory-head"><div><h2>📡 Directorio de canales</h2><span id="channelCount">Cargando señales públicas…</span></div><button class="sec" style="width:auto" onclick="loadDefaultPlaylist()">Actualizar canales</button></div><div class="filters" id="categories"></div><div class="channel-grid" id="channelList"></div><details style="margin-top:20px;background:#111a25;padding:13px;border-radius:12px"><summary>Agregar otra lista M3U autorizada</summary><div class="tools" style="margin-top:12px"><input id="playlistUrl" placeholder="Dirección de lista M3U"><button class="sec" onclick="loadPlaylistFromInput()">Cargar lista</button></div></details></main></div>
+<main class="tv-wrap"><section class="player-box" id="playerBox" style="display:none"><div class="player-head"><b id="nowPlaying">Selecciona un canal</b><button class="gray" onclick="closePlayer()">Cerrar reproductor</button></div><video id="video" controls playsinline webkit-playsinline preload="metadata"></video><p class="hint" id="playerMsg">Si una señal deja de estar disponible, puede depender del emisor.</p><div id="officialFallback" class="hint" style="display:none;margin-top:8px"></div></section><div class="directory-head"><div><h2>📡 Directorio de canales</h2><span id="channelCount">Cargando señales públicas…</span></div><button class="sec" style="width:auto" onclick="loadDefaultPlaylist()">Actualizar canales</button></div><div class="filters" id="categories"></div><div class="channel-grid" id="channelList"></div>
+<section class="card" style="margin-top:22px"><h2>🎬 Cine, series y entretenimiento</h2><p class="hint">Accesos a plataformas oficiales. El catálogo y la disponibilidad pueden variar según el país y el dispositivo.</p><div class="channel-grid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr))">
+<a class="channel-card" href="https://pluto.tv/" target="_blank" rel="noopener noreferrer" style="text-decoration:none"><div class="logo-fallback">PLUTO</div><p class="channel-name">Pluto TV</p><p class="channel-meta">Películas, series, infantiles y canales en vivo</p></a>
+<a class="channel-card" href="https://tubitv.com/" target="_blank" rel="noopener noreferrer" style="text-decoration:none"><div class="logo-fallback">TUBI</div><p class="channel-name">Tubi</p><p class="channel-meta">Películas y series gratuitas donde esté disponible</p></a>
+<a class="channel-card" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" style="text-decoration:none"><div class="logo-fallback">▶</div><p class="channel-name">YouTube</p><p class="channel-meta">Novelas, deportes, música y contenido infantil oficial</p></a>
+</div></section><details style="margin-top:20px;background:#111a25;padding:13px;border-radius:12px"><summary>Agregar otra lista M3U autorizada</summary><div class="tools" style="margin-top:12px"><input id="playlistUrl" placeholder="Dirección de lista M3U"><button class="sec" onclick="loadPlaylistFromInput()">Cargar lista</button></div></details></main></div>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 <script>
 let channels=[];let activeCategory="Todos";let searchTerm="";let hls=null;let favorites=JSON.parse(localStorage.getItem("tv_favorites")||"[]");
-const DEFAULT_PLAYLIST="https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8";
+const DEFAULT_PLAYLIST="";
 const ECUADOR_HLS = [
  // Señales candidatas facilitadas para esta actualización. La app prueba HLS
  // en orden y pasa al reproductor oficial si el emisor rechaza la reproducción.
@@ -90,9 +95,10 @@ function officialFallbackFor(c){
  return OFFICIAL_FALLBACKS[n]||"";
 }
 function mergeEcuadorStreams(list){
- const seeds=ECUADOR_HLS.map(seed=>{const old=list.find(c=>isEcuadorChannel(c)&&normalizeChannelName(c.name)===normalizeChannelName(seed.name));return old?{...seed,logo:old.logo||seed.logo}:seed});
+ const seeds=ECUADOR_HLS.map(seed=>{const old=list.find(c=>isEcuadorChannel(c)&&normalizeChannelName(c.name)===normalizeChannelName(seed.name));return {...seed,id:'ec-'+normalizeChannelName(seed.name),group:'Ecuador',country:'EC',sources:[...(seed.urls||[]),...(seed.sources||[])],logo:old?.logo||seed.logo||''};});
  const seedNames=new Set(seeds.map(c=>normalizeChannelName(c.name)));
- return [...seeds,...list.filter(c=>!seedNames.has(normalizeChannelName(c.name)))];
+ // Se conservan únicamente canales ecuatorianos del directorio anterior.
+ return [...seeds,...list.filter(c=>isEcuadorChannel(c)&&!seedNames.has(normalizeChannelName(c.name)))];
 }
 function normalizeChannelName(n){return (n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"").replace(/television/g,"tv")}
 
@@ -113,8 +119,8 @@ function isEcuadorChannel(c){
 }
 function prioritizeEcuador(list){return [...list].sort((a,b)=>Number(isEcuadorChannel(b))-Number(isEcuadorChannel(a)))}
 function channelCountryLabel(c){return isEcuadorChannel(c)?'ECUADOR':(c.country||'INTERNACIONAL')}
-async function loadDefaultPlaylist(){playerMsg.textContent='';channelCount.textContent='Conectando con el directorio público…';try{let r=await fetch(DEFAULT_PLAYLIST,{cache:'no-store'});if(!r.ok)throw Error('No se pudo descargar la lista');let txt=await r.text();let parsed=prioritizeEcuador(mergeEcuadorStreams(parseM3U(txt).filter(c=>!isMovie(c))));if(!parsed.length)throw Error('La lista no devolvió señales');channels=parsed;localStorage.setItem('tv_channels',JSON.stringify(channels));localStorage.setItem('tv_playlist_url',DEFAULT_PLAYLIST);activeCategory='Todos';renderChannels();}catch(e){channelCount.textContent='No se pudo conectar al directorio. Puedes probar otra lista M3U autorizada.';renderChannels()}}
-async function loadPlaylistFromInput(){let url=playlistUrl.value.trim();if(!url)return alert('Pega la dirección de una lista M3U autorizada.');try{channelCount.textContent='Cargando lista…';let r=await fetch(url);if(!r.ok)throw Error('No se pudo abrir la lista');let txt=await r.text();channels=prioritizeEcuador(mergeEcuadorStreams(parseM3U(txt).filter(c=>!isMovie(c))));if(!channels.length)throw Error('La lista no contiene canales válidos');localStorage.setItem('tv_playlist_url',url);localStorage.setItem('tv_channels',JSON.stringify(channels));activeCategory='Todos';renderChannels();}catch(e){channelCount.textContent='No se pudo cargar: revisa que sea una lista pública M3U y permita acceso desde el navegador.'}}
+async function loadDefaultPlaylist(){playerMsg.textContent='';channels=prioritizeEcuador(mergeEcuadorStreams(channels));localStorage.setItem('tv_channels',JSON.stringify(channels));localStorage.removeItem('tv_playlist_url');activeCategory='Todos';searchTerm='';renderChannels();channelCount.textContent=channels.length+' canales ecuatorianos cargados. Las señales dependen de cada emisor.';}
+async function loadPlaylistFromInput(){let url=playlistUrl.value.trim();if(!url)return alert('Pega la dirección de una lista M3U autorizada.');try{channelCount.textContent='Cargando lista…';let r=await fetch(url);if(!r.ok)throw Error('No se pudo abrir la lista');let txt=await r.text();channels=prioritizeEcuador(mergeEcuadorStreams(parseM3U(txt).filter(c=>isEcuadorChannel(c))));if(!channels.length)throw Error('La lista no contiene canales válidos');localStorage.setItem('tv_playlist_url',url);localStorage.setItem('tv_channels',JSON.stringify(channels));activeCategory='Todos';renderChannels();}catch(e){channelCount.textContent='No se pudo cargar: revisa que sea una lista pública M3U y permita acceso desde el navegador.'}}
 function loadSavedPlaylist(){let url=localStorage.getItem('tv_playlist_url');if(url&&playlistUrl)playlistUrl.value=url;try{channels=JSON.parse(localStorage.getItem('tv_channels')||'[]')}catch(e){channels=[]}}
 function searchChannels(){
  const field=document.getElementById('searchChannel');
@@ -139,11 +145,11 @@ document.addEventListener('DOMContentLoaded',()=>{
 function renderChannels(){
  channels=prioritizeEcuador(channels);
  // Ecuador tiene un selector independiente, fuera de los grupos/países.
- let allCats=['Todos','Favoritos','🇪🇨 Ecuador',...new Set(channels.filter(c=>!isEcuadorChannel(c)).map(c=>c.group||'Otros'))];
+ let allCats=['Todos','Favoritos','🇪🇨 Ecuador'];
  categories.innerHTML=allCats.map(c=>`<button class="cat ${activeCategory===c?'active':''}" onclick="activeCategory=${JSON.stringify(c)};renderChannels()">${escapeText(c)}</button>`).join('');
  let q=searchTerm.toLowerCase().trim();
  let list=channels.filter(c=>{
-   let matchCategory=activeCategory==='Todos'||(activeCategory==='Favoritos'?favorites.includes(favoriteKey(c)):(activeCategory==='🇪🇨 Ecuador'?isEcuadorChannel(c):(c.group||'Otros')===activeCategory));
+   let matchCategory=activeCategory==='Todos'||(activeCategory==='Favoritos'?favorites.includes(favoriteKey(c)):(activeCategory==='🇪🇨 Ecuador'?isEcuadorChannel(c):isEcuadorChannel(c)));
    return matchCategory&&(c.name||'').toLowerCase().includes(q);
  });
  channelCount.textContent=channels.length+' canales en el directorio';
@@ -215,6 +221,7 @@ function playChannel(c){
  playbackSources=[...new Set([...(c.sources||[]),c.url].filter(Boolean))];
  playbackAttempt=0;tryNextSource();
 }
+function expandTV(){const el=document.getElementById('tv');const fn=el.requestFullscreen||el.webkitRequestFullscreen||el.msRequestFullscreen;if(fn){try{fn.call(el)}catch(e){playerMsg.textContent='Este navegador no permite pantalla completa; usa el botón de pantalla completa del reproductor.'}}else{playerMsg.textContent='Este navegador no ofrece pantalla completa para esta página.'}}
 function logout(){sessionStorage.removeItem("s");if(hls)hls.destroy();video.pause();location.reload()}
 async function login(){
  if(!configured())return lm.textContent="⚠️ Falta conectar Supabase en config.js";
